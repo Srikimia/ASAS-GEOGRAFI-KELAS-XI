@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT ASAS Ganjil 2026/2027 - SMA Islam Terpadu Al Ishlah</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar untuk tampilan yang lebih bersih */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Mencegah seleksi teks pada area soal untuk meminimalkan copy-paste */
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- =====================================================================
+         LOADING OVERLAY GLOBAL
+    ====================================================================== -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-2xl text-center border border-slate-100">
+            <div class="relative w-16 h-16 mx-auto mb-4">
+                <div class="absolute inset-0 border-4 border-emerald-100 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-emerald-600 rounded-full border-t-transparent animate-spin"></div>
+                <i class="fas fa-graduation-cap text-emerald-600 text-xl absolute inset-0 flex items-center justify-center"></i>
+            </div>
+            <h3 id="loadingTitle" class="text-lg font-bold text-slate-800 mb-1">Memuat Data Ujian</h3>
+            <p id="loadingDesc" class="text-sm text-slate-500">Menghubungkan ke server SMA IT Al Ishlah...</p>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CUSTOM MODAL DIALOG (PENGGANTI ALERT & CONFIRM)
+    ====================================================================== -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all scale-100">
+            <div class="flex items-start gap-4">
+                <div id="modalIconContainer" class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-xl">
+                    <i id="modalIcon" class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-1">Konfirmasi</h3>
+                    <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+                </div>
+            </div>
+            <div id="modalButtons" class="mt-6 flex items-center justify-end gap-3">
+                <button id="modalCancelBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                    Batal
+                </button>
+                <button id="modalConfirmBtn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HALAMAN 1: LOGIN PESERTA UJIAN
+    ====================================================================== -->
+    <main id="loginSection" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
+            <!-- Header Kartu Login -->
+            <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 p-6 sm:p-8 text-center text-white relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
+                <div class="absolute -left-8 -bottom-8 w-32 h-32 bg-teal-400/10 rounded-full blur-xl"></div>
+                
+                <div class="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl p-2 shadow-lg flex items-center justify-center">
+                    <img src="https://iili.io/Ce8iqts.png" 
+                         alt="Logo SMA IT Al Ishlah" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/120x120/065f46/ffffff?text=AL+ISHLAH';"
+                         class="w-full h-full object-contain rounded-xl">
+                </div>
+                <span class="inline-block px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-semibold tracking-wider uppercase mb-2">
+                    Computer-Based Test (CBT)
+                </span>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">SMA Islam Terpadu Al Ishlah</h1>
+                <p class="text-emerald-100 text-sm mt-1 font-medium">Asesmen Sumatif Akhir Semester (ASAS) Ganjil 2026/2027</p>
+            </div>
+
+            <!-- Form Login -->
+            <div class="p-6 sm:p-8 space-y-5">
+                <!-- Info Badge Ujian -->
+                <div class="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200/80 text-center">
+                    <div>
+                        <p class="text-[11px] text-slate-400 font-medium uppercase">Kelas / Fase</p>
+                        <p class="text-xs sm:text-sm font-bold text-slate-700">XI / Fase F</p>
+                    </div>
+                    <div class="border-x border-slate-200">
+                        <p class="text-[11px] text-slate-400 font-medium uppercase">Durasi</p>
+                        <p class="text-xs sm:text-sm font-bold text-emerald-700">60 Menit</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400 font-medium uppercase">Jumlah Soal</p>
+                        <p id="totalSoalBadge" class="text-xs sm:text-sm font-bold text-slate-700">25 Butir</p>
+                    </div>
+                </div>
+
+                <!-- Status Koneksi Server -->
+                <div id="serverStatusBanner" class="hidden rounded-xl p-3 text-xs flex items-center gap-2.5 bg-amber-50 text-amber-800 border border-amber-200">
+                    <i class="fas fa-info-circle text-amber-500 text-base shrink-0"></i>
+                    <span id="serverStatusText">Menggunakan mode offline cadangan karena URL GAS belum dikonfigurasi.</span>
+                </div>
+
+                <!-- Input Pencarian & Pilih Nama Siswa -->
+                <div class="space-y-1.5">
+                    <label for="searchStudentInput" class="block text-sm font-semibold text-slate-700">
+                        <i class="fas fa-user-graduate text-emerald-600 mr-1.5"></i>Nama Lengkap Peserta
+                    </label>
+                    <div class="relative">
+                        <i class="fas fa-search text-slate-400 absolute left-3.5 top-3.5 text-sm"></i>
+                        <input type="text" id="searchStudentInput" placeholder="Ketik untuk mencari nama Anda..." 
+                               class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition mb-2">
+                    </div>
+                    <select id="studentSelect" class="w-full px-3.5 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition cursor-pointer">
+                        <option value="">-- Pilih Nama Anda dari Daftar --</option>
+                    </select>
+                </div>
+
+                <!-- Pilih Mata Pelajaran -->
+                <div class="space-y-1.5">
+                    <label for="subjectSelect" class="block text-sm font-semibold text-slate-700">
+                        <i class="fas fa-book-open text-emerald-600 mr-1.5"></i>Mata Pelajaran
+                    </label>
+                    <select id="subjectSelect" class="w-full px-3.5 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition cursor-pointer">
+                        <option value="Geografi">Geografi (Kelas XI / Fase F)</option>
+                    </select>
+                </div>
+
+                <!-- Tata Tertib Singkat -->
+                <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 text-xs text-emerald-900 space-y-1.5">
+                    <p class="font-bold flex items-center gap-1.5 text-emerald-800">
+                        <i class="fas fa-shield-alt"></i> Ketentuan Pengerjaan Ujian:
+                    </p>
+                    <ul class="list-disc list-inside space-y-1 text-emerald-800/90 pl-1">
+                        <li>Berdoalah sebelum memulai pengerjaan soal.</li>
+                        <li>Dilarang berpindah tab/aplikasi selama ujian berlangsung (sistem mencatat pelanggaran secara otomatis).</li>
+                        <li>Setiap peserta hanya dapat mengerjakan 1 (satu) kali pada mata pelajaran ini.</li>
+                    </ul>
+                </div>
+
+                <!-- Tombol Mulai -->
+                <button id="startExamBtn" onclick="handleStartExam()" 
+                        class="w-full py-3.5 px-6 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <span>Mulai Ujian Sekarang</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 2: RUANG UJIAN CBT
+    ====================================================================== -->
+    <div id="examSection" class="hidden flex-1 flex flex-col">
+        <!-- Sticky Top Navbar -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Identitas Sekolah & Mapel -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <img src="https://iili.io/Ce8iqts.png" 
+                         alt="Logo" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/80x80/065f46/ffffff?text=AI';"
+                         class="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-xl border border-slate-100 p-1 bg-white shrink-0">
+                    <div class="min-w-0">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate">SMA Islam Terpadu Al Ishlah</h2>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 truncate">
+                            <span id="headerSubjectBadge" class="font-semibold text-emerald-700">Geografi</span>
+                            <span>•</span>
+                            <span id="headerStudentName" class="truncate font-medium text-slate-700">Nama Siswa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer & Violation Counter -->
+                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                    <!-- Indikator Pindah Tab -->
+                    <div id="tabWarningBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold" title="Jumlah perpindahan tab terdeteksi">
+                        <i class="fas fa-eye-slash"></i>
+                        <span>Pelanggaran: <span id="violationCountHeader">0</span></span>
+                    </div>
+
+                    <!-- Countdown Timer -->
+                    <div id="timerBox" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono font-bold text-sm sm:text-base shadow-inner">
+                        <i class="far fa-clock text-emerald-600 animate-pulse"></i>
+                        <span id="timerDisplay">60:00</span>
+                    </div>
+
+                    <!-- Tombol Toggle Navigasi Mobile -->
+                    <button onclick="toggleMobileNav()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition relative" aria-label="Daftar Nomor Soal">
+                        <i class="fas fa-th-large text-lg"></i>
+                        <span id="mobileAnsweredDot" class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Konten Utama Ujian (Grid Soal + Navigasi) -->
+        <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Kolom Kiri: Area Soal (8 Kolom di Desktop) -->
+            <div class="lg:col-span-8 space-y-5">
+                <!-- Kartu Soal -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden">
+                    <!-- Header Kartu Soal -->
+                    <div class="px-5 sm:px-7 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-3.5 py-1 rounded-xl bg-emerald-600 text-white font-bold text-sm shadow-sm">
+                                Soal No. <span id="currentQuestionNumber">1</span>
+                            </span>
+                            <span id="questionTypeBadge" class="px-3 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">
+                                Pilihan Ganda
+                            </span>
+                        </div>
+                        <span class="text-xs text-slate-400 font-medium">
+                            ASAS Ganjil 2026/2027 • Kelas XI / Fase F
+                        </span>
+                    </div>
+
+                    <!-- Isi Pertanyaan & Media -->
+                    <div class="p-5 sm:p-7 space-y-6 no-select">
+                        <!-- Teks Stimulus / Pertanyaan -->
+                        <div id="questionTextContainer" class="text-slate-800 text-sm sm:text-base leading-relaxed space-y-3">
+                            <!-- Diisi via JS -->
+                        </div>
+
+                        <!-- Area Opsi Jawaban (Dinamis sesuai tipe soal) -->
+                        <div id="answerOptionsContainer" class="space-y-3 pt-2">
+                            <!-- Diisi via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Footer Navigasi Bawah Kartu Soal -->
+                    <div class="px-5 sm:px-7 py-4 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                        <button id="prevBtn" onclick="navigateQuestion(-1)" 
+                                class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-semibold text-sm flex items-center gap-2 transition">
+                            <i class="fas fa-chevron-left text-xs"></i>
+                            <span>Sebelumnya</span>
+                        </button>
+
+                        <!-- Tombol Ragu-Ragu -->
+                        <button id="flagBtn" onclick="toggleDoubtful()" 
+                                class="px-4 py-2.5 rounded-xl border font-semibold text-sm flex items-center gap-2 transition bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100">
+                            <i id="flagIcon" class="far fa-flag"></i>
+                            <span>Ragu-ragu</span>
+                        </button>
+
+                        <button id="nextBtn" onclick="navigateQuestion(1)" 
+                                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 shadow-sm shadow-emerald-600/20 transition">
+                            <span>Selanjutnya</span>
+                            <i class="fas fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Panel Navigasi Nomor Soal (4 Kolom di Desktop) -->
+            <aside id="navigationDrawer" class="fixed inset-0 z-40 lg:static lg:z-auto lg:col-span-4 hidden lg:block bg-slate-900/50 lg:bg-transparent backdrop-blur-xs lg:backdrop-blur-none p-4 lg:p-0 flex items-center justify-center">
+                <div class="bg-white rounded-3xl shadow-xl lg:shadow-sm border border-slate-200/90 w-full max-w-md lg:max-w-none overflow-hidden flex flex-col max-h-[85vh] lg:max-h-none">
+                    <!-- Header Panel Navigasi -->
+                    <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm">Navigasi Nomor Soal</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Terjawab: <span id="answeredCounterText" class="font-bold text-emerald-600">0/25</span></p>
+                        </div>
+                        <button onclick="toggleMobileNav()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-200 text-slate-600 flex items-center justify-center">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <!-- Grid Tombol Nomor -->
+                    <div class="p-5 overflow-y-auto">
+                        <div id="questionNavGrid" class="grid grid-cols-5 gap-2.5">
+                            <!-- Tombol nomor 1..25 digenerate via JS -->
+                        </div>
+
+                        <!-- Keterangan Warna -->
+                        <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-[11px] font-medium text-slate-600">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block shrink-0"></span>
+                                <span>Terjawab</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 rounded-md bg-amber-400 inline-block shrink-0"></span>
+                                <span>Ragu-ragu</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3.5 h-3.5 rounded-md bg-slate-200 inline-block shrink-0"></span>
+                                <span>Belum</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kumpulkan Ujian -->
+                    <div class="p-5 bg-slate-50 border-t border-slate-200">
+                        <button onclick="confirmSubmitExam()" 
+                                class="w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-rose-600/20 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Kumpulkan Ujian</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HALAMAN 3: BUKTI PENGUMPULAN UJIAN (TANPA MENAMPILKAN NILAI)
+    ====================================================================== -->
+    <section id="completionSection" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-lg w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden text-center">
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-600 p-8 text-white">
+                <div class="w-20 h-20 mx-auto mb-4 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-4xl shadow-inner">
+                    <i class="fas fa-check-circle text-white"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold">Ujian Berhasil Dikumpulkan!</h2>
+                <p class="text-emerald-100 text-sm mt-1">Jawaban Anda telah terekam aman di server sekolah.</p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Bukti Tanda Terima Digital -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-left space-y-3 text-sm">
+                    <div class="flex justify-between border-b border-slate-200 pb-2">
+                        <span class="text-slate-500">Sekolah</span>
+                        <span class="font-bold text-slate-800">SMA IT Al Ishlah</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200 pb-2">
+                        <span class="text-slate-500">Asesmen</span>
+                        <span class="font-semibold text-slate-800">ASAS Ganjil 2026/2027</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200 pb-2">
+                        <span class="text-slate-500">Nama Peserta</span>
+                        <span id="receiptName" class="font-bold text-emerald-700">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200 pb-2">
+                        <span class="text-slate-500">Mata Pelajaran</span>
+                        <span id="receiptSubject" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200 pb-2">
+                        <span class="text-slate-500">Waktu Selesai</span>
+                        <span id="receiptTime" class="font-medium text-slate-700">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Status Pengiriman</span>
+                        <span id="receiptSyncStatus" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                            <i class="fas fa-cloud-upload-alt"></i> Tersimpan di Server
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100 text-xs text-blue-800 leading-relaxed">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Sesuai ketentuan ujian, hasil penilaian akan diumumkan oleh guru mata pelajaran setelah seluruh proses asesmen selesai. Silakan tutup halaman ini atau serahkan perangkat kepada pengawas.
+                </div>
+
+                <button onclick="location.reload()" class="w-full py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition">
+                    Kembali ke Halaman Awal
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC & BANK SOAL GEOGRAFI
+    ====================================================================== -->
+    <script>
+        /**
+         * KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+         * Ganti string di bawah dengan URL Web App Google Apps Script Anda.
+         */
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbx1B8mARRvN3YXaJ29UWbe3qbZYQkXYuOoS5sCd74wpItYk8bIUk5frwwKkuqEqgwI8/exec";
+
+        // Konstanta Identitas & Waktu Ujian
+        const EXAM_DURATION_SECONDS = 60 * 60; // 60 Menit
+        const STORAGE_PREFIX = "CBT_ALISHLAH_2026_";
+
+        /**
+         * DATABASE LENGKAP 25 BUTIR SOAL GEOGRAFI KELAS XI / FASE F
+         * Tipe Soal disesuaikan secara otomatis berdasarkan struktur soal pada dokumen:
+         * - 'single'  : Pilihan Ganda Tunggal (Radio Button) -> Soal 1 s.d. 15
+         * - 'complex' : Pilihan Ganda Kompleks / Multi-Jawaban (Checkbox) -> Soal 16 s.d. 20
+         * - 'tf'      : Benar / Salah (Tabel Pernyataan) -> Soal 21 s.d. 25
+         */
+        const BANK_SOAL_GEOGRAFI = [
+            {
+                id: 1,
+                type: "single",
+                question: "Letak astronomis Indonesia berada pada 6° LU - 11° LS dan 95° BT - 141° BT. Dampak geostrategis paling signifikan dari rentang garis bujur tersebut terhadap aktivitas perdagangan dan transportasi maritim nasional adalah...",
+                options: [
+                    "keanekaragaman hayati laut tinggi akibat penetrasi cahaya matahari yang optimal",
+                    "pergantian arah angina muson setiap 6 bulan sekali yang mempengaruhi pelayaran",
+                    "terbentuknya jalur pertemuan lempeng tektonik aktif diwilayah perairan timur",
+                    "tingginya intesitas curah hujan konvektif sepanjang tahun di jalur pelayaran",
+                    "pembagian tiga zona waktu yang memerlukan sinkronisasi jadwal logistic pelabuhan"
+                ],
+                correct: 4 // E
+            },
+            {
+                id: 2,
+                type: "single",
+                question: "Indonesia terletak diantara benua Asia dan Australia serta diantara samudera Hindia dan samudera Pasifik. Dalam perspektif geoekonomi global, posisi silang tersebut memberikan keuntungan utama bagi indonesia berupa…",
+                options: [
+                    "Bebasnya wilayah perairan nasional dari potensi sengketa batas maritime dengan negara tetangga",
+                    "Tingginya cadangan mineral logam berat akibat pertemuan dua samudera besar",
+                    "Terbentuknya iklim subtropis musiman yang mendukung pertanian gandum skala ekspor",
+                    "Dominasi penuh atas seluruh rute penerbangan komersial lintas belahan bumi utara dan selatan",
+                    "peluang menjadi pusat transshipment dan hubungan logistic perdagangan maritime internasional"
+                ],
+                correct: 4 // E
+            },
+            {
+                id: 3,
+                type: "single",
+                question: "Pertemuan lempeng tektonik di wilayah Indonesia tidak hanya memicu aktivitas seismik dan vulkanik, tetapi juga membentuk cekungan sedimen serta proses mineralisasi di kerak bumi. Sumber daya alam ini menumbuhkan rasa syukur (syukr) yang diwujudkan melalui pengelolaan amanah (amanah), pencegahan kerusakan (fasad), serta pemanfaatan secara adil dan berkelanjutan (mizan dan kemaslahatan umat). Keuntungan strategis yang dirasakan Indonesia dari fenomena geologis tersebut dalam bidang ekonomi dan energi adalah...",
+                options: [
+                    "Terbebasnya seluruh wilayah kepulauan Indonesia dari ancaman tsunami dan likuefaksi",
+                    "Melimpahnya potensi sumber daya mineral logam, minyak bumi, gas alam, serta energi panas bumi (geothermal)",
+                    "Terbentuknya iklim tropis dengan curah hujan tinggi sepanjang tahun di seluruh pulau",
+                    "Menjadikan Indonesia sebagai jalur transit pelayaran utama antara Benua Asia dan Australia",
+                    "Terbaginya wilayah Indonesia ke dalam tiga zona waktu yang berbeda secara merata"
+                ],
+                correct: 1 // B
+            },
+            {
+                id: 4,
+                type: "single",
+                question: "Indonesia merupakan negara yang memiliki posisi strategis sehingga menjadi poros maritime dunia. Posisi unggul ini dipahami sebagai anugerah yang menuntut sikap syukur melalui amanah pengelolaan laut, keadilan distribusi manfaat ('adl), keseimbangan ekologis (mizan), serta pencegahan kerusakan (fasad) di wilayah pesisir dan laut. Salah satu upaya yang dapat dilakukan oleh indonesia untuk memanfaatkan peluang tersebut adalah…",
+                options: [
+                    "Melakukan monopoli dengan negara sesame maritime",
+                    "melarang kapal-kapal negara lain melintasi perairan Indonesia",
+                    "Memberlakukan pajak tinggi untuk kapal yg melintas",
+                    "membangun pelabuhan bagi kapal yang transit",
+                    "membuat kapal pesiar sebagai wisata bagi turis"
+                ],
+                correct: 3 // D
+            },
+            {
+                id: 5,
+                type: "single",
+                question: "Keteraturan waktu dan perbedaan zona ini menumbuhkan rasa syukur atas ketertiban alam ciptaan Allah, kedisiplinan menunaikan kewajiban tepat waktu sesuai jadwal setempat, serta sikap saling menghargai dan bertoleransi antarwarga lintas wilayah waktu. Salah satu pengaruh letak astronomis bagi Indonesia adalah terbaginya tiga daerah waktu yakni WIB, WIT dan WITA. Salah satu provinsi di Indonesia yang termasuk ke dalam wilayah WIT adalah…",
+                options: [
+                    "Nusa Tenggara Barat",
+                    "Maluku dan Papua",
+                    "Sumatera Selatan",
+                    "Sulawesi Utara",
+                    "Kalimantan Tengah"
+                ],
+                correct: 1 // B
+            },
+            {
+                id: 6,
+                type: "single",
+                question: "Dalam rangka menghadiri sebuah rapat kerja, Pak Handoyo berangkat dari Kota Medan pukul 07.30 menuju kabupaten sorong dengan menempuh perjalanan selama lima jam. Pak Handoyo tiba di kabupaten Sorong pada pukul…",
+                options: [
+                    "15.30",
+                    "14.30",
+                    "13.30",
+                    "16.30",
+                    "12.30"
+                ],
+                // Medan (WIB) 07.30 + 5 jam = 12.30 WIB -> Sorong (WIT, +2 jam) = 14.30 WIT
+                correct: 1 // B (14.30)
+            },
+            {
+                id: 7,
+                type: "single",
+                question: "Keteraturan sistem koordinat dan pembagian ruang bumi ini menumbuhkan rasa syukur atas ketertiban ciptaan Allah, amanah dalam menentukan arah kiblat, waktu ibadah, dan navigasi secara akurat, serta kesadaran bahwa seluruh manusia berada pada satu bumi yang sama sehingga perlu saling menghargai dan menjaga keseimbangan alam. Garis khayal yang membagi secara vertical dan menghubungkan kutub utara dengan kutub selatan disebut garis…",
+                options: [
+                    "garis bujur",
+                    "garis lintang",
+                    "garis wallance",
+                    "garis weber",
+                    "garis ekuator"
+                ],
+                correct: 0 // A
+            },
+            {
+                id: 8,
+                type: "single",
+                question: "Setiap daerah di Indonesia memiliki segala potensi alam dan budayanya masing-masing, salah satunya adalah potensi pariwisata. Objek wisata menawarkan berbagai keunikan daerah, tidak terkecuali hewan dan tumbuhan endemic daerah tersebut. Objek wisata tersebut tentu berdampak pada peningkatan perekonomian daerah sekitar. Namun tidak jarang pula kita menjumpai banyaknya objek wisata yang justru menganggu kelestarian serta habitat hewan dan tumbuhan endemic tersebut. Upaya konservasi yang dapat dilakukan untuk tetap menjaga kelestarian flora dan fauna endemic adalah…",
+                options: [
+                    "memaksimalkan pelayanan dan pembuatan cendera mata dari objek wisata tersebut",
+                    "meningkatkan nilai estetik dalam lingkungan objek wisata tersebut",
+                    "mengurangi jumlah wisatawan perhari",
+                    "memilih dan menggunakan strategi pemasaran yang baik",
+                    "merancang sistem pengelolaan dan perawatan lingkungan"
+                ],
+                correct: 4 // E
+            },
+            {
+                id: 9,
+                type: "single",
+                question: "Ketangguhan tumbuhan di kondisi ekstrem ini menumbuhkan rasa syukur atas kebijaksanaan penciptaan, amanah dalam menjaga kelestarian ekosistem rentan kekeringan, serta kesabaran dan ketahanan dalam menghadapi keterbatasan. Jenis tumbuhan yang mampu hidup di daerah yang curah hujannya sangat rendah dan tingginya intensitas penyinaran matahari adalah…",
+                options: [
+                    "Teh",
+                    "Pinus",
+                    "Kaktus",
+                    "Lumut",
+                    "cemara"
+                ],
+                correct: 2 // C
+            },
+            {
+                id: 10,
+                type: "single",
+                question: "Keragaman hayati yang dimiliki oleh Indonesia sangatlah besar. Dengan tingginya jumlah keanekaragaman hayati yang dimiliki oleh Indonesia, peran yang dapat dilakukan oleh manusia dalam upaya pelestariannya adalah…",
+                options: [
+                    "Memaksimalkan pemeliharaan fauna di kebun binatang",
+                    "melakukan pengawasan ketat terhadap kelestarian habitat",
+                    "membangun infrastruktur penangkaran",
+                    "melakukan promosi kekayaan satwa Indonesia ke dunia luar",
+                    "melakukan pemantauan terhadap jumlah populasi flora dan fauna"
+                ],
+                correct: 1 // B
+            },
+            {
+                id: 11,
+                type: "single",
+                question: "Cagar alam menjaga keaslian ekosistem dan keanekaragaman hayati secara alami, sedangkan suaka margasatwa memfokuskan perlindungan pada kelangsungan hidup dan habitat satwa tertentu mewujudkan sikap amanah menjaga makhluk hidup sebagai sesama ciptaan. Upaya ini dilakukan oleh pemerintah Indonesia dalam membangun cagar alam dan suaka margasatwa memiliki tujuan untuk…",
+                options: [
+                    "melindungi flora dan fauna agar terhindar dari kepunahan",
+                    "melakukan konservasi dan proteksi terhadap lahan potensial",
+                    "melindungi lahan-lahan yang kritis",
+                    "melindungi lingkungan alam dari dampak buruk polusi",
+                    "melindungi satwa tertentu dari ancaman kepunahan"
+                ],
+                correct: 0 // A
+            },
+            {
+                id: 12,
+                type: "single",
+                question: "Semakin tahun, kondisi hutan di Pulau Kalimantan semakin memprihatinkan. Jumlah hutan semakin berkurang, padahal dulunya Pulau Kalimantan dikenal sebagai paru-paru dunia. Kerusakan hutan akibat eksploitasi berlebih atau kelalaian dipahami sebagai fasad (kerusakan di muka bumi) yang bertentangan dengan amanah kekhalifahan, syukur atas nikmat alam, serta prinsip menjaga keseimbangan (mizan). Dampak yang dapat dirasakan dari berkurangnya jumlah hutan di Pulau Kalimantan adalah…",
+                options: [
+                    "kualitas SDM dan biaya hidup akan semakin meningkat",
+                    "jumlah dan habitat orangutan akan semakin menurun",
+                    "penduduk Pulau Kalimantan semakin bertambah",
+                    "pembangunan fasilitas dan sarana umum semakin meningkat",
+                    "adanya eksploitasi berlebihan dalam pembukaan lahan tambang"
+                ],
+                correct: 1 // B
+            },
+            {
+                id: 13,
+                type: "single",
+                question: "Perhatikan gambar peta berikut!<br>Batas-batas geografis alami seperti Selat Bering dan Tanah Genting Panama menjadi bukti bahwa persebaran makhluk hidup di muka bumi diatur secara terukur (QS. Al-Qamar: 49). Wilayah yang ditunjuk pada peta tersebut, merupakan wilayah persebaran fauna bagian…",
+                mediaSvg: `
+                    <div class="my-3 p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col items-center">
+                        <img src="https://iili.io/oCVhIfa.jpg" 
+                             alt="Peta Persebaran Fauna Dunia" 
+                             onerror="this.onerror=null; this.src='https://placehold.co/600x320/e2e8f0/334155?text=Peta+Persebaran+Fauna+Dunia';"
+                             class="w-full max-w-lg h-auto rounded-xl border border-slate-200 shadow-xs object-contain">
+                        <span class="text-xs text-slate-500 mt-2 italic">Peta Zona Persebaran Fauna Dunia</span>
+                    </div>
+                `,
+                options: [
+                    "Neartik",
+                    "Paleartik",
+                    "Oriental",
+                    "Australis",
+                    "Ethiopia"
+                ],
+                correct: 2 // C (Oriental)
+            },
+            {
+                id: 14,
+                type: "single",
+                question: "Kehidupan manusia tidak pernah terlepas dari keberadaan alam di sekitarnya. Di antara seluruh unsur penyusun ekosistem, flora (dunia tumbuhan) dan fauna (dunia hewan) memegang arti yang sangat mendasar bagi keberlangsungan hidup di Bumi. Keduanya bukan sekadar penghuni alam yang melengkapi pemandangan, melainkan pilar utama yang menjaga stabilitas lingkungan sekaligus memenuhi berbagai kebutuhan dasar manusia. Berikut arti penting flora dan fauna bagi kehidupan, <strong>kecuali</strong>…",
+                options: [
+                    "Sumber bahan makanan",
+                    "sumber daya ekonomi",
+                    "sumber bahan obat",
+                    "penghambat kemajuan pembangunan",
+                    "menjaga Keseimbangan Ekosistem"
+                ],
+                correct: 3 // D
+            },
+            {
+                id: 15,
+                type: "single",
+                question: "Zona fauna Paleartik merupakan kawasan biogeografi terluas di dunia. Wilayah ini mencakup sebagian besar benua Eropa, sebagian besar Asia di utara Pegunungan Himalaya, Jepang, Islandia, serta bagian utara Afrika di utara Gurun Sahara. Kawasan Paleartik menjadi habitat bagi sejumlah satwa endemik yang terancam punah akibat penyempitan habitat dan perburuan. Islam mewajibkan manusia memelihara keseimbangan (mizan) dan melarang keras perusakan ekosistem yang berujung pada punahnya suatu spesies (QS. Al-A'raf: 56 dan QS. Ar-Rum: 41). Berikut ini merupakan fauna zona Paleartik adalah…",
+                options: [
+                    "A. Kucing Lynx (Lynx Eurasia) & Panda Raksasa",
+                    "B. Zebra (Padang Sabana Afrika)",
+                    "C. Kudanil (Sungai Afrika)",
+                    "D. Kanguru & Walabi",
+                    "E. Armadillo & Lama"
+                ],
+                mediaSvg: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-3">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                            <div class="text-2xl mb-1">🐈‍⬛ / 🐼</div>
+                            <div class="text-xs font-bold text-slate-700">Gambar 1 (Opsi A)</div>
+                            <div class="text-[11px] text-slate-500">Lynx / Panda</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                            <div class="text-2xl mb-1">🦓</div>
+                            <div class="text-xs font-bold text-slate-700">Gambar 2 (Opsi B)</div>
+                            <div class="text-[11px] text-slate-500">Zebra Afrika</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                            <div class="text-2xl mb-1">🦛</div>
+                            <div class="text-xs font-bold text-slate-700">Gambar 3 (Opsi C)</div>
+                            <div class="text-[11px] text-slate-500">Kudanil Afrika</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                            <div class="text-2xl mb-1">🦘</div>
+                            <div class="text-xs font-bold text-slate-700">Gambar 4 (Opsi D)</div>
+                            <div class="text-[11px] text-slate-500">Kanguru Australis</div>
+                        </div>
+                    </div>
+                `,
+                correct: 0 // A (Lynx & Panda merupakan fauna khas Paleartik)
+            },
+            // =================================================================
+            // SOAL PILIHAN GANDA KOMPLEKS (MULTI-JAWABAN / CHECKBOX) -> No 16-20
+            // =================================================================
+            {
+                id: 16,
+                type: "complex",
+                question: "Perhatikan pernyataan berikut ini!<br>1) kelembapan udara rendah<br>2) curah hujan sedikit dengan waktu yang singkat<br>3) variasi suhu udara yang rendah<br>4) sinar matahari yang terik<br>5) tekanan udara rendah<br><br>Berdasarkan pernyataan di atas, yang termasuk ciri iklim dataran tinggi adalah… <em>(Pilih lebih dari satu jawaban yang benar)</em>",
+                options: [
+                    "1) kelembapan udara rendah",
+                    "2) curah hujan sedikit dengan waktu yang singkat",
+                    "3) variasi suhu udara yang rendah",
+                    "4) sinar matahari yang terik",
+                    "5) tekanan udara rendah"
+                ],
+                // Ciri iklim dataran tinggi (Junghuhn/iklim gunung): kelembapan udara rendah (1), variasi suhu udara rendah/sejuk (3), tekanan udara rendah (5)
+                correct: [0, 2, 4]
+            },
+            {
+                id: 17,
+                type: "complex",
+                question: "Kehidupan di Bumi bergantung pada jalinan hubungan yang saling menguatkan antara makhluk hidup dan lingkungannya. Di dalam sistem kehidupan tersebut, flora (dunia tumbuhan) dan fauna (dunia hewan) bukan sekadar pelengkap pemandangan alam, melainkan penopang utama keberlangsungan hidup manusia. Ketika salah satu komponen terganggu atau punah, keseimbangan ekosistem akan goyah dan dampaknya pada akhirnya dirasakan oleh manusia. Berikut ini merupakan manfaat flora dan fauna bagi kehidupan adalah… <em>(Pilih semua jawaban yang benar)</em>",
+                options: [
+                    "Menjaga Keseimbangan Ekologis",
+                    "Pencemar sumber air dan udara alami",
+                    "Nilai Estetika",
+                    "Mengembangkan Ekonomi",
+                    "Sumber ketergantungan mutlak"
+                ],
+                correct: [0, 2, 3] // Menjaga keseimbangan ekologis, Nilai estetika, Mengembangkan ekonomi
+            },
+            {
+                id: 18,
+                type: "complex",
+                question: "Letak astronomis adalah posisi suatu wilayah berdasarkan garis lintang dan garis bujur pada peta. Garis lintang menentukan sudut datang sinar matahari serta pembagian iklim matahari di Bumi, sedangkan garis bujur menentukan perbedaan waktu berdasarkan meridian acuan. Kombinasi keduanya membentuk ciri fisik, iklim, pola aktivitas masyarakat, serta keanekaragaman hayati di suatu wilayah. Pengaruh letak astronomis Indonesia adalah… <em>(Pilih lebih dari satu jawaban yang benar)</em>",
+                options: [
+                    "Pergantian angin muson",
+                    "Pembagian zona waktu",
+                    "dilalui garis katulistiwa",
+                    "pergeseran lempeng",
+                    "mnimbulkan patahan"
+                ],
+                correct: [1, 2] // Pembagian zona waktu & dilalui garis khatulistiwa (iklim tropis)
+            },
+            {
+                id: 19,
+                type: "complex",
+                question: "Perhatikan beberapa sumber daya alam berikut!<br>1) Air<br>2) Tumbuhan<br>3) Matahari<br>4) Udara<br>5) Hewan<br><br>Membiasakan sikap qana'ah dan hemat: Menggunakan sumber daya abiotik sesuai kebutuhan nyata, bukan sekadar mengikuti gaya hidup konsumtif. Contoh sumber daya alam abiotik adalah… <em>(Pilih semua jawaban yang benar)</em>",
+                options: [
+                    "1) Air",
+                    "2) Tumbuhan",
+                    "3) Matahari",
+                    "4) Udara",
+                    "5) Hewan"
+                ],
+                correct: [0, 2, 3] // Air (1), Matahari (3), Udara (4)
+            },
+            {
+                id: 20,
+                type: "complex",
+                question: "Dalam perspektif Islam, sumber daya terbarukan merupakan nikmat dan amanah dari Allah SWT yang harus dikelola secara seimbang (mizan), hemat, dan berkelanjutan agar kebermanfaatannya terus mengalir. Berikut ini termasuk sumber daya alam yang dapat diperbaharui adalah… <em>(Pilih lebih dari satu jawaban yang benar)</em>",
+                options: [
+                    "Udara",
+                    "Tanah",
+                    "Bensin",
+                    "Emas",
+                    "Batubara"
+                ],
+                correct: [0, 1] // Udara & Tanah
+            },
+            // =================================================================
+            // SOAL BENAR / SALAH (TABEL PERNYATAAN) -> No 21-25
+            // =================================================================
+            {
+                id: 21,
+                type: "tf",
+                question: "Perhatikan gambar peta berikut!<br>Wilayah-wilayah di dunia pada sekitar tahun 1500 menunjukkan hubungan erat antara kondisi geografis, termasuk bioma dan iklim, dengan cara manusia memenuhi kebutuhan hidupnya. Aktivitas agraris berkembang pesat di kawasan tropis dengan tanah subur dan curah hujan tinggi, seperti Asia Tenggara, termasuk Nusantara (kini Indonesia), yang dikelilingi oleh hutan hujan tropis. Dalam konteks ini, bioma hutan hujan tropis menyediakan sumber daya alam yang melimpah, mulai dari lahan subur untuk bertani hingga keanekaragaman flora dan fauna yang dapat dimanfaatkan untuk pangan, obat-obatan, dan bahan bangunan. Masyarakat di kepulauan Indonesia mengembangkan sistem pertanian padi sawah, perkebunan rempah-rempah, dan pemanfaatan hasil hutan sebagai bagian dari strategi adaptasi terhadap lingkungannya.<br><br><strong>Tentukan fakta berikut Benar atau Salah terkait kondisi manfaat flora dan fauna terhadap aktivitas manusia pada masa lalu!</strong>",
+                mediaSvg: `
+                    <div class="my-3 p-3 sm:p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col items-center">
+                        <img src="https://iili.io/oCVjB2f.png" 
+                             alt="Peta Aktivitas Manusia dan Bioma Dunia Tahun 1500" 
+                             onerror="this.onerror=null; this.src='https://placehold.co/600x350/e2e8f0/334155?text=Peta+Aktivitas+Agraris+dan+Bioma+Dunia';"
+                             class="w-full max-w-lg h-auto rounded-xl border border-slate-200 shadow-xs object-contain">
+                        <span class="text-xs text-slate-500 mt-2 italic">Peta Persebaran Aktivitas Agraris serta Berburu dan Meramu Dunia (Tahun 1500)</span>
+                    </div>
+                `,
+                statements: [
+                    {
+                        text: "Wilayah tropis telah mengembangkan pertanian menetap karena curah hujan tinggi.",
+                        correct: true
+                    },
+                    {
+                        text: "Wilayah lingkar kutub menjadi pusat kelompok berburu dan meramu.",
+                        correct: true
+                    },
+                    {
+                        text: "Kelompok masyarakat di lintang sedang cenderung berburu berdasarkan musim.",
+                        correct: true
+                    }
+                ]
+            },
+            {
+                id: 22,
+                type: "tf",
+                question: "Interaksi antarbangsa yang luas sejalan dengan prinsip ta'aruf (saling mengenal dan bekerja sama dalam kebaikan), tasamuh (toleransi dan sikap menghargai perbedaan), serta adl (keadilan dalam bermuamalah dan berdagang).<br><br><strong>Tentukan pernyataan Benar atau Salah berikut terkait posisi strategis Indonesia!</strong>",
+                statements: [
+                    {
+                        text: "Secara geografis, Indonesia terletak di antara benua Asia dan Australia serta samudera Hindia dan Pasifik.",
+                        correct: true
+                    },
+                    {
+                        text: "Secara astronomis, seluruh wilayah Indonesia terletak di belahan bumi utara dan memiliki iklim subtropis.",
+                        correct: false
+                    },
+                    {
+                        text: "Secara geologis, pertemuan lempeng tektonik di wilayah Indonesia berkontribusi terhadap potensi energi panas bumi sekaligus kerawanan gempa bumi dan erupsi.",
+                        correct: true
+                    }
+                ]
+            },
+            {
+                id: 23,
+                type: "tf",
+                question: "Pengelolaan sumber daya alam (SDA) berarti menanamkan prinsip tauhid, amanah, dan etika lingkungan ke dalam sikap, cara berpikir, serta kebiasaan sehari-hari saat memanfaatkan alam. Dalam pandangan Islam, alam dan seluruh isinya adalah ciptaan Allah SWT sekaligus amanah bagi manusia sebagai khalifah fil ard (pengelola dan pemelihara Bumi), bukan sekadar objek eksploitasi tanpa batas.<br><br><strong>Tentukan pernyataan Benar atau Salah berikut terkait sumber daya alam!</strong>",
+                statements: [
+                    {
+                        text: "Air sungai, cahaya matahari dan batu kapur termasuk komponen sumber daya alam abiotik.",
+                        correct: true
+                    },
+                    {
+                        text: "Hutan dan ikan laut tergolong sumber daya alam yang dapat diperbaharui selama pemanfaatannya tidak melampaui daya pulihnya.",
+                        correct: true
+                    },
+                    {
+                        text: "Batubara dan minyak bumi terbentuk kembali dalam hitungan bulan sehingga aman dieksploitasi tanpa batas.",
+                        correct: false
+                    }
+                ]
+            },
+            {
+                id: 24,
+                type: "tf",
+                question: "<strong>Tentukan pernyataan Benar atau Salah berikut terkait keragaman hayati!</strong>",
+                statements: [
+                    {
+                        text: "Variasi warna bunga mawar dalam satu spesies yang sama menunjukkan keanekaragaman hayati tingkat gen.",
+                        correct: true
+                    },
+                    {
+                        text: "Komodo dan anoa merupakan contoh fauna endemik yang hanya ditemukan secara alami di wilayah Indonesia.",
+                        correct: true
+                    },
+                    {
+                        text: "Kawasan Wallacea memisahkan fauna tipe Asiatis dan Australis dengan spesies peralihan khas seperti maleo dan babirusa.",
+                        correct: true
+                    }
+                ]
+            },
+            {
+                id: 25,
+                type: "tf",
+                question: "<strong>Tentukan pernyataan Benar atau Salah berikut terkait persebaran flora dan fauna menurut Alfred Russel Wallace!</strong>",
+                statements: [
+                    {
+                        text: "Zona neotropik terdapat hutan hujan tropis, padang rumput, dan gurun.",
+                        correct: true
+                    },
+                    {
+                        text: "Zona australis terdapat gurun, hutan tropis, hutan gugur beriklim sedang, dan hutan hujan beriklim sedang.",
+                        correct: true
+                    },
+                    {
+                        text: "Contoh fauna zona oriental adalah kanguru, panda dan pinguin.",
+                        correct: false
+                    }
+                ]
+            }
+        ];
+
+        // Daftar Siswa Cadangan jika GAS_URL belum diatur / offline
+        const FALLBACK_STUDENTS = [
+            "Ahmad Fauzan Al-Ghifari",
+            "Aisyah Humaira Azzahra",
+            "Fathimah Az-Zahra",
+            "Muhammad Fatih Al-Ayyubi",
+            "Nabila Khairunnisa",
+            "Rafi Akbar Pratama",
+            "Siti Maryam Qonita",
+            "Zaidan Harits Abdurrahman"
+        ];
+
+        // =====================================================================
+        // STATE APLIKASI CBT
+        // =====================================================================
+        let state = {
+            students: [],
+            subjects: ["Geografi"],
+            submittedRecords: [], // Menyimpan pasangan "nama|mapel" yang sudah submit dari server
+            currentUser: "",
+            currentSubject: "Geografi",
+            questions: [], // Soal yang sudah diacak untuk sesi siswa ini
+            currentIndex: 0,
+            answers: {},   // Format: { [questionId]: value }
+            doubtful: {},  // Format: { [questionId]: boolean }
+            timeLeft: EXAM_DURATION_SECONDS,
+            startTime: null,
+            tabViolations: 0,
+            isExamActive: false,
+            timerInterval: null
+        };
+
+        // =====================================================================
+        // INISIALISASI HALAMAN & FETCH DATA DARI GAS
+        // =====================================================================
+        window.addEventListener("DOMContentLoaded", async () => {
+            document.getElementById("totalSoalBadge").textContent = `${BANK_SOAL_GEOGRAFI.length} Butir`;
+            await fetchInitialDataFromGAS();
+            setupStudentSearchFilter();
+            setupAntiCheatListeners();
+        });
+
+        /**
+         * Mengambil daftar nama siswa, mata pelajaran, dan status pengumpulan dari Google Apps Script
+         */
+        async function fetchInitialDataFromGAS() {
+            showLoading("Memuat Data Ujian", "Mengambil daftar peserta dari server SMA IT Al Ishlah...");
+            
+            const isUrlConfigured = GAS_URL && GAS_URL !== "MASUKKAN_URL_WEB_APP_GAS_DI_SINI" && GAS_URL.startsWith("http");
+
+            if (!isUrlConfigured) {
+                state.students = [...FALLBACK_STUDENTS];
+                state.subjects = ["Geografi"];
+                populateDropdowns();
+                document.getElementById("serverStatusBanner").classList.remove("hidden");
+                hideLoading();
+                return;
+            }
+
+            try {
+                const response = await fetch(GAS_URL, { method: "GET" });
+                if (!response.ok) throw new Error("Gagal merespons server GAS");
+                const data = await response.json();
+
+                // Mendukung berbagai struktur JSON yang umum dari GAS
+                state.students = Array.isArray(data.siswa) ? data.siswa : (Array.isArray(data.students) ? data.students : FALLBACK_STUDENTS);
+                
+                if (Array.isArray(data.mapel) && data.mapel.length > 0) {
+                    state.subjects = data.mapel;
+                } else if (Array.isArray(data.subjects) && data.subjects.length > 0) {
+                    state.subjects = data.subjects;
+                } else {
+                    state.subjects = ["Geografi"];
+                }
+
+                // Ambil data siswa yang sudah mengumpulkan (opsional jika disediakan oleh GAS)
+                if (Array.isArray(data.sudah_ujian)) {
+                    state.submittedRecords = data.sudah_ujian;
+                } else if (Array.isArray(data.submitted)) {
+                    state.submittedRecords = data.submitted;
+                }
+
+                populateDropdowns();
+            } catch (error) {
+                console.warn("Gagal mengambil data dari GAS, menggunakan data cadangan:", error);
+                state.students = [...FALLBACK_STUDENTS];
+                state.subjects = ["Geografi"];
+                populateDropdowns();
+                const banner = document.getElementById("serverStatusBanner");
+                banner.classList.remove("hidden");
+                document.getElementById("serverStatusText").textContent = "Koneksi ke server terbatas. Menampilkan daftar peserta lokal.";
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function populateDropdowns(filterText = "") {
+            const studentSelect = document.getElementById("studentSelect");
+            const currentVal = studentSelect.value;
+            studentSelect.innerHTML = '<option value="">-- Pilih Nama Anda dari Daftar --</option>';
+
+            const query = filterText.toLowerCase().trim();
+            const filtered = state.students.filter(name => name.toLowerCase().includes(query));
+
+            filtered.forEach(name => {
+                const opt = document.createElement("option");
+                opt.value = name;
+                opt.textContent = name;
+                if (name === currentVal) opt.selected = true;
+                studentSelect.appendChild(opt);
+            });
+
+            // Populate Mata Pelajaran
+            const subjectSelect = document.getElementById("subjectSelect");
+            subjectSelect.innerHTML = "";
+            state.subjects.forEach(subj => {
+                const opt = document.createElement("option");
+                opt.value = subj;
+                opt.textContent = subj;
+                if (subj.toLowerCase().includes("geografi")) opt.selected = true;
+                subjectSelect.appendChild(opt);
+            });
+        }
+
+        function setupStudentSearchFilter() {
+            const searchInput = document.getElementById("searchStudentInput");
+            searchInput.addEventListener("input", (e) => {
+                populateDropdowns(e.target.value);
+                // Otomatis pilih jika hasil pencarian hanya 1 siswa
+                const studentSelect = document.getElementById("studentSelect");
+                if (studentSelect.options.length === 2) {
+                    studentSelect.selectedIndex = 1;
+                }
+            });
+        }
+
+        // =====================================================================
+        // LOGIKA MEMULAI UJIAN & PEMULIHAN PROGRESS (LOCALSTORAGE)
+        // =====================================================================
+        function handleStartExam() {
+            const selectedStudent = document.getElementById("studentSelect").value.trim();
+            const selectedSubject = document.getElementById("subjectSelect").value.trim();
+
+            if (!selectedStudent) {
+                showCustomModal({
+                    type: "warning",
+                    title: "Nama Belum Dipilih",
+                    message: "Silakan pilih nama lengkap Anda terlebih dahulu pada daftar peserta sebelum memulai ujian.",
+                    confirmText: "Mengerti",
+                    showCancel: false
+                });
+                return;
+            }
+
+            if (!selectedSubject) {
+                showCustomModal({
+                    type: "warning",
+                    title: "Mata Pelajaran Belum Dipilih",
+                    message: "Silakan pilih mata pelajaran yang akan diujikan.",
+                    confirmText: "Mengerti",
+                    showCancel: false
+                });
+                return;
+            }
+
+            // Cek Validasi Apakah Siswa Sudah Pernah Mengumpulkan Ujian pada Mapel Ini
+            const submissionKey = `${STORAGE_PREFIX}SUBMITTED_${selectedStudent}_${selectedSubject}`;
+            const isSubmittedLocal = localStorage.getItem(submissionKey) === "true";
+            const isSubmittedServer = state.submittedRecords.some(rec => {
+                if (typeof rec === "string") {
+                    return rec.toLowerCase() === `${selectedStudent}|${selectedSubject}`.toLowerCase() ||
+                           rec.toLowerCase() === selectedStudent.toLowerCase();
+                }
+                return rec.nama === selectedStudent && rec.mapel === selectedSubject;
+            });
+
+            if (isSubmittedLocal || isSubmittedServer) {
+                showCustomModal({
+                    type: "danger",
+                    title: "Akses Ditolak",
+                    message: `Peserta atas nama <strong>${selectedStudent}</strong> sudah mengumpulkan jawaban untuk mata pelajaran <strong>${selectedSubject}</strong>. Setiap peserta hanya diperbolehkan mengerjakan 1 kali.`,
+                    confirmText: "Tutup",
+                    showCancel: false
+                });
+                return;
+            }
+
+            // Cek apakah ada sesi yang tersimpan di localStorage (akibat refresh tidak sengaja)
+            const sessionKey = `${STORAGE_PREFIX}SESSION_${selectedStudent}_${selectedSubject}`;
+            const savedSessionRaw = localStorage.getItem(sessionKey);
+
+            if (savedSessionRaw) {
+                try {
+                    const savedSession = JSON.parse(savedSessionRaw);
+                    if (savedSession && savedSession.timeLeft > 0 && Array.isArray(savedSession.questionOrder)) {
+                        // Pulihkan sesi sebelumnya
+                        restoreSession(selectedStudent, selectedSubject, savedSession);
+                        return;
+                    }
+                } catch (e) {
+                    console.error("Gagal memulihkan sesi lokal:", e);
+                }
+            }
+
+            // Mulai sesi baru dengan urutan soal diacak
+            startNewSession(selectedStudent, selectedSubject);
+        }
+
+        function startNewSession(studentName, subjectName) {
+            state.currentUser = studentName;
+            state.currentSubject = subjectName;
+            state.questions = shuffleArray([...BANK_SOAL_GEOGRAFI]);
+            state.currentIndex = 0;
+            state.answers = {};
+            state.doubtful = {};
+            state.timeLeft = EXAM_DURATION_SECONDS;
+            state.startTime = Date.now();
+            state.tabViolations = 0;
+            state.isExamActive = true;
+
+            saveSessionToLocalStorage();
+            enterExamUI();
+        }
+
+        function restoreSession(studentName, subjectName, savedSession) {
+            state.currentUser = studentName;
+            state.currentSubject = subjectName;
+            
+            // Susun ulang soal sesuai urutan ID yang tersimpan
+            const questionMap = new Map(BANK_SOAL_GEOGRAFI.map(q => [q.id, q]));
+            state.questions = savedSession.questionOrder
+                .map(id => questionMap.get(id))
+                .filter(Boolean);
+
+            // Fallback jika ada perubahan bank soal
+            if (state.questions.length !== BANK_SOAL_GEOGRAFI.length) {
+                state.questions = shuffleArray([...BANK_SOAL_GEOGRAFI]);
+            }
+
+            state.currentIndex = savedSession.currentIndex || 0;
+            state.answers = savedSession.answers || {};
+            state.doubtful = savedSession.doubtful || {};
+            state.timeLeft = savedSession.timeLeft || EXAM_DURATION_SECONDS;
+            state.startTime = savedSession.startTime || Date.now();
+            state.tabViolations = savedSession.tabViolations || 0;
+            state.isExamActive = true;
+
+            enterExamUI();
+        }
+
+        function enterExamUI() {
+            document.getElementById("loginSection").classList.add("hidden");
+            document.getElementById("examSection").classList.remove("hidden");
+            document.getElementById("headerStudentName").textContent = state.currentUser;
+            document.getElementById("headerSubjectBadge").textContent = state.currentSubject;
+            document.getElementById("violationCountHeader").textContent = state.tabViolations;
+
+            renderNavigationGrid();
+            renderCurrentQuestion();
+            startCountdownTimer();
+        }
+
+        function saveSessionToLocalStorage() {
+            if (!state.isExamActive) return;
+            const sessionKey = `${STORAGE_PREFIX}SESSION_${state.currentUser}_${state.currentSubject}`;
+            const payload = {
+                questionOrder: state.questions.map(q => q.id),
+                currentIndex: state.currentIndex,
+                answers: state.answers,
+                doubtful: state.doubtful,
+                timeLeft: state.timeLeft,
+                startTime: state.startTime,
+                tabViolations: state.tabViolations
+            };
+            localStorage.setItem(sessionKey, JSON.stringify(payload));
+        }
+
+        // =====================================================================
+        // RENDER SOAL & INTERAKSI JAWABAN
+        // =====================================================================
+        function renderCurrentQuestion() {
+            const q = state.questions[state.currentIndex];
+            if (!q) return;
+
+            // Update Header Nomor & Tipe Soal
+            document.getElementById("currentQuestionNumber").textContent = state.currentIndex + 1;
+            const typeBadge = document.getElementById("questionTypeBadge");
+            if (q.type === "single") {
+                typeBadge.textContent = "Pilihan Ganda";
+                typeBadge.className = "px-3 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold";
+            } else if (q.type === "complex") {
+                typeBadge.textContent = "Pilihan Ganda Kompleks (Multi-Jawaban)";
+                typeBadge.className = "px-3 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-semibold";
+            } else if (q.type === "tf") {
+                typeBadge.textContent = "Benar / Salah";
+                typeBadge.className = "px-3 py-1 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 text-xs font-semibold";
+            }
+
+            // Render Teks Soal + Media SVG jika ada
+            const textContainer = document.getElementById("questionTextContainer");
+            textContainer.innerHTML = `<div class="leading-relaxed">${q.question}</div>` + (q.mediaSvg ? q.mediaSvg : "");
+
+            // Render Area Jawaban Sesuai Tipe Soal
+            const optionsContainer = document.getElementById("answerOptionsContainer");
+            optionsContainer.innerHTML = "";
+
+            if (q.type === "single") {
+                renderSingleChoiceOptions(q, optionsContainer);
+            } else if (q.type === "complex") {
+                renderComplexChoiceOptions(q, optionsContainer);
+            } else if (q.type === "tf") {
+                renderTrueFalseOptions(q, optionsContainer);
+            }
+
+            // Update status tombol Ragu-ragu
+            const isDoubt = !!state.doubtful[q.id];
+            const flagBtn = document.getElementById("flagBtn");
+            const flagIcon = document.getElementById("flagIcon");
+            if (isDoubt) {
+                flagBtn.className = "px-4 py-2.5 rounded-xl border font-bold text-sm flex items-center gap-2 transition bg-amber-400 border-amber-500 text-amber-950 shadow-sm";
+                flagIcon.className = "fas fa-flag";
+            } else {
+                flagBtn.className = "px-4 py-2.5 rounded-xl border font-semibold text-sm flex items-center gap-2 transition bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100";
+                flagIcon.className = "far fa-flag";
+            }
+
+            // Update tombol Sebelumnya / Selanjutnya
+            document.getElementById("prevBtn").disabled = state.currentIndex === 0;
+            const nextBtn = document.getElementById("nextBtn");
+            if (state.currentIndex === state.questions.length - 1) {
+                nextBtn.innerHTML = `<span>Selesai & Kumpul</span><i class="fas fa-check-circle text-xs"></i>`;
+                nextBtn.className = "px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition";
+            } else {
+                nextBtn.innerHTML = `<span>Selanjutnya</span><i class="fas fa-chevron-right text-xs"></i>`;
+                nextBtn.className = "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-2 shadow-sm shadow-emerald-600/20 transition";
+            }
+
+            updateNavigationHighlights();
+        }
+
+        /**
+         * Tipe 1: Pilihan Ganda Tunggal (Radio Button)
+         */
+        function renderSingleChoiceOptions(q, container) {
+            const letters = ["A", "B", "C", "D", "E"];
+            const selectedIdx = state.answers[q.id];
+
+            q.options.forEach((optText, idx) => {
+                const isSelected = selectedIdx === idx;
+                const label = document.createElement("label");
+                label.className = `flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                    isSelected 
+                    ? "border-emerald-600 bg-emerald-50/70 shadow-xs" 
+                    : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+                }`;
+
+                label.innerHTML = `
+                    <input type="radio" name="q_${q.id}" value="${idx}" class="sr-only" ${isSelected ? "checked" : ""}>
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition ${
+                        isSelected ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"
+                    }">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base text-slate-800 pt-1 leading-snug">${optText}</span>
+                `;
+
+                label.addEventListener("click", () => {
+                    state.answers[q.id] = idx;
+                    saveSessionToLocalStorage();
+                    renderCurrentQuestion();
+                });
+
+                container.appendChild(label);
+            });
+        }
+
+        /**
+         * Tipe 2: Pilihan Ganda Kompleks (Checkbox Multi-Jawaban)
+         */
+        function renderComplexChoiceOptions(q, container) {
+            const selectedArr = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+
+            const hint = document.createElement("p");
+            hint.className = "text-xs font-medium text-purple-700 bg-purple-50 border border-purple-100 px-3.5 py-2 rounded-xl mb-2";
+            hint.innerHTML = '<i class="fas fa-check-double mr-1.5"></i>Centang semua pilihan jawaban yang menurut Anda benar (bisa lebih dari satu).';
+            container.appendChild(hint);
+
+            q.options.forEach((optText, idx) => {
+                const isChecked = selectedArr.includes(idx);
+                const label = document.createElement("label");
+                label.className = `flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                    isChecked 
+                    ? "border-purple-600 bg-purple-50/60 shadow-xs" 
+                    : "border-slate-200 hover:border-purple-300 hover:bg-slate-50"
+                }`;
+
+                label.innerHTML = `
+                    <div class="w-6 h-6 mt-0.5 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+                        isChecked ? "bg-purple-600 border-purple-600 text-white" : "border-slate-300 bg-white"
+                    }">
+                        ${isChecked ? '<i class="fas fa-check text-xs"></i>' : ""}
+                    </div>
+                    <span class="text-sm sm:text-base text-slate-800 leading-snug">${optText}</span>
+                `;
+
+                label.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    let current = Array.isArray(state.answers[q.id]) ? [...state.answers[q.id]] : [];
+                    if (current.includes(idx)) {
+                        current = current.filter(item => item !== idx);
+                    } else {
+                        current.push(idx);
+                        current.sort((a, b) => a - b);
+                    }
+                    if (current.length > 0) {
+                        state.answers[q.id] = current;
+                    } else {
+                        delete state.answers[q.id];
+                    }
+                    saveSessionToLocalStorage();
+                    renderCurrentQuestion();
+                });
+
+                container.appendChild(label);
+            });
+        }
+
+        /**
+         * Tipe 3: Benar / Salah (Tabel Pernyataan)
+         */
+        function renderTrueFalseOptions(q, container) {
+            const currentAns = state.answers[q.id] || {}; // { 0: true, 1: false, ... }
+
+            const tableWrapper = document.createElement("div");
+            tableWrapper.className = "overflow-x-auto rounded-2xl border border-slate-200";
+
+            let rowsHtml = "";
+            q.statements.forEach((stmt, idx) => {
+                const val = currentAns[idx];
+                const isTrue = val === true;
+                const isFalse = val === false;
+
+                rowsHtml += `
+                    <tr class="border-b border-slate-200 last:border-b-0 hover:bg-slate-50/70 transition">
+                        <td class="p-3.5 sm:p-4 text-sm text-slate-800 leading-relaxed">${stmt.text}</td>
+                        <td class="p-3 text-center align-middle w-24">
+                            <button type="button" onclick="selectTrueFalse(${q.id}, ${idx}, true)"
+                                class="w-full py-2 px-3 rounded-xl font-bold text-xs border-2 transition ${
+                                    isTrue 
+                                    ? "bg-emerald-600 border-emerald-600 text-white shadow-xs" 
+                                    : "bg-white border-slate-200 text-slate-600 hover:border-emerald-400"
+                                }">
+                                Benar
+                            </button>
+                        </td>
+                        <td class="p-3 text-center align-middle w-24">
+                            <button type="button" onclick="selectTrueFalse(${q.id}, ${idx}, false)"
+                                class="w-full py-2 px-3 rounded-xl font-bold text-xs border-2 transition ${
+                                    isFalse 
+                                    ? "bg-rose-600 border-rose-600 text-white shadow-xs" 
+                                    : "bg-white border-slate-200 text-slate-600 hover:border-rose-400"
+                                }">
+                                Salah
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tableWrapper.innerHTML = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="p-3.5 font-bold">Pernyataan</th>
+                            <th class="p-3 text-center font-bold w-24">Benar</th>
+                            <th class="p-3 text-center font-bold w-24">Salah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            `;
+
+            container.appendChild(tableWrapper);
+        }
+
+        function selectTrueFalse(questionId, stmtIdx, boolValue) {
+            if (!state.answers[questionId] || typeof state.answers[questionId] !== "object") {
+                state.answers[questionId] = {};
+            }
+            state.answers[questionId][stmtIdx] = boolValue;
+            saveSessionToLocalStorage();
+            renderCurrentQuestion();
+        }
+
+        // =====================================================================
+        // NAVIGASI SOAL & PANEL NOMOR
+        // =====================================================================
+        function navigateQuestion(step) {
+            if (step === 1 && state.currentIndex === state.questions.length - 1) {
+                confirmSubmitExam();
+                return;
+            }
+            const nextIdx = state.currentIndex + step;
+            if (nextIdx >= 0 && nextIdx < state.questions.length) {
+                state.currentIndex = nextIdx;
+                saveSessionToLocalStorage();
+                renderCurrentQuestion();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            state.currentIndex = idx;
+            saveSessionToLocalStorage();
+            renderCurrentQuestion();
+            // Tutup drawer jika di layar mobile
+            const drawer = document.getElementById("navigationDrawer");
+            if (!drawer.classList.contains("hidden") && window.innerWidth < 1024) {
+                drawer.classList.add("hidden");
+            }
+        }
+
+        function toggleDoubtful() {
+            const q = state.questions[state.currentIndex];
+            state.doubtful[q.id] = !state.doubtful[q.id];
+            saveSessionToLocalStorage();
+            renderCurrentQuestion();
+        }
+
+        function isQuestionAnswered(q) {
+            const ans = state.answers[q.id];
+            if (ans === undefined || ans === null) return false;
+            if (q.type === "single") return typeof ans === "number";
+            if (q.type === "complex") return Array.isArray(ans) && ans.length > 0;
+            if (q.type === "tf") {
+                return q.statements.every((_, idx) => typeof ans[idx] === "boolean");
+            }
+            return false;
+        }
+
+        function renderNavigationGrid() {
+            const grid = document.getElementById("questionNavGrid");
+            grid.innerHTML = "";
+            state.questions.forEach((q, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.id = `navBtn_${idx}`;
+                btn.textContent = idx + 1;
+                btn.onclick = () => jumpToQuestion(idx);
+                grid.appendChild(btn);
+            });
+            updateNavigationHighlights();
+        }
+
+        function updateNavigationHighlights() {
+            let answeredCount = 0;
+
+            state.questions.forEach((q, idx) => {
+                const btn = document.getElementById(`navBtn_${idx}`);
+                if (!btn) return;
+
+                const answered = isQuestionAnswered(q);
+                const doubt = !!state.doubtful[q.id];
+                const isActive = idx === state.currentIndex;
+
+                if (answered) answeredCount++;
+
+                let baseClass = "h-10 rounded-xl font-bold text-sm transition flex items-center justify-center border-2 ";
+                if (doubt) {
+                    baseClass += "bg-amber-400 border-amber-500 text-amber-950 ";
+                } else if (answered) {
+                    baseClass += "bg-emerald-600 border-emerald-600 text-white ";
+                } else {
+                    baseClass += "bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 ";
+                }
+
+                if (isActive) {
+                    baseClass += "ring-2 ring-offset-2 ring-slate-800 scale-105 ";
+                }
+
+                btn.className = baseClass;
+            });
+
+            document.getElementById("answeredCounterText").textContent = `${answeredCount}/${state.questions.length}`;
+            document.getElementById("mobileAnsweredDot").textContent = answeredCount;
+        }
+
+        function toggleMobileNav() {
+            const drawer = document.getElementById("navigationDrawer");
+            drawer.classList.toggle("hidden");
+        }
+
+        // =====================================================================
+        // TIMER HITUNG MUNDUR & AUTO SUBMIT
+        // =====================================================================
+        function startCountdownTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            updateTimerDisplay();
+
+            state.timerInterval = setInterval(() => {
+                if (!state.isExamActive) {
+                    clearInterval(state.timerInterval);
+                    return;
+                }
+
+                state.timeLeft--;
+                saveSessionToLocalStorage();
+                updateTimerDisplay();
+
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerInterval);
+                    submitExam(true); // Auto-submit saat waktu habis
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, state.timeLeft) / 60);
+            const secs = Math.max(0, state.timeLeft) % 60;
+            const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            document.getElementById("timerDisplay").textContent = formatted;
+
+            const timerBox = document.getElementById("timerBox");
+            if (state.timeLeft <= 300) { // Kurang dari 5 menit -> warna merah peringatan
+                timerBox.className = "flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 font-mono font-bold text-sm sm:text-base animate-pulse";
+            }
+        }
+
+        // =====================================================================
+        // FITUR ANTI-CURANG (DETEKSI PINDAH TAB / KELUAR APLIKASI)
+        // =====================================================================
+        function setupAntiCheatListeners() {
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden && state.isExamActive) {
+                    state.tabViolations++;
+                    document.getElementById("violationCountHeader").textContent = state.tabViolations;
+                    saveSessionToLocalStorage();
+
+                    showCustomModal({
+                        type: "danger",
+                        title: "Peringatan Aktivitas Layar!",
+                        message: `Sistem mendeteksi Anda meninggalkan halaman ujian (Pindah Tab/Aplikasi). Pelanggaran ke-<strong>${state.tabViolations}</strong> telah dicatat dan akan dilaporkan ke server pengawas ujian. Harap tetap berada di halaman ujian.`,
+                        confirmText: "Saya Mengerti & Lanjutkan Ujian",
+                        showCancel: false
+                    });
+                }
+            });
+        }
+
+        // =====================================================================
+        // PERHITUNGAN SKOR OBJEKTIF & PENGIRIMAN DATA KE GOOGLE APPS SCRIPT
+        // =====================================================================
+        function calculateObjectiveScore() {
+            let totalEarnedPoints = 0;
+            const maxPoints = BANK_SOAL_GEOGRAFI.length; // Setiap nomor berbobot 1 poin (total 25 poin -> skala 100)
+            const detailLog = [];
+
+            // Urutkan berdasarkan ID soal asli (1..25) agar rapi di Spreadsheet guru
+            const sortedQuestions = [...BANK_SOAL_GEOGRAFI].sort((a, b) => a.id - b.id);
+
+            sortedQuestions.forEach(q => {
+                const userAns = state.answers[q.id];
+                let itemScore = 0;
+                let formattedUserAns = "Tidak Dijawab";
+
+                if (q.type === "single") {
+                    const letters = ["A", "B", "C", "D", "E"];
+                    if (typeof userAns === "number") {
+                        formattedUserAns = letters[userAns] || String(userAns);
+                        if (userAns === q.correct) itemScore = 1;
+                    }
+                } else if (q.type === "complex") {
+                    if (Array.isArray(userAns) && userAns.length > 0) {
+                        formattedUserAns = userAns.map(i => `Opsi ${i + 1}`).join(", ");
+                        // Skor proporsional atau exact match: hitung presisi jawaban benar tanpa salah pilih
+                        const correctSet = new Set(q.correct);
+                        let correctHits = 0;
+                        let wrongHits = 0;
+                        userAns.forEach(idx => {
+                            if (correctSet.has(idx)) correctHits++;
+                            else wrongHits++;
+                        });
+                        if (wrongHits === 0 && correctHits === q.correct.length) {
+                            itemScore = 1;
+                        } else if (correctHits > 0 && wrongHits === 0) {
+                            itemScore = Number((correctHits / q.correct.length).toFixed(2));
+                        }
+                    }
+                } else if (q.type === "tf") {
+                    if (userAns && typeof userAns === "object") {
+                        let subCorrect = 0;
+                        const stmtTexts = [];
+                        q.statements.forEach((stmt, idx) => {
+                            const val = userAns[idx];
+                            stmtTexts.push(`P${idx + 1}:${val === true ? "B" : val === false ? "S" : "-"}`);
+                            if (val === stmt.correct) subCorrect++;
+                        });
+                        formattedUserAns = stmtTexts.join(" | ");
+                        itemScore = Number((subCorrect / q.statements.length).toFixed(2));
+                    }
+                }
+
+                totalEarnedPoints += itemScore;
+                detailLog.push({
+                    no: q.id,
+                    tipe: q.type,
+                    jawaban: formattedUserAns,
+                    poin: itemScore
+                });
+            });
+
+            // Konversi ke skala 0 - 100 (2 desimal)
+            const finalScore100 = Math.round((totalEarnedPoints / maxPoints) * 10000) / 100;
+
+            return {
+                skorObjektif: finalScore100,
+                detailJawaban: detailLog
+            };
+        }
+
+        function confirmSubmitExam() {
+            const unansweredCount = state.questions.filter(q => !isQuestionAnswered(q)).length;
+            const doubtCount = Object.values(state.doubtful).filter(Boolean).length;
+
+            let warningMsg = "Apakah Anda yakin ingin mengumpulkan ujian sekarang? Setelah dikumpulkan, Anda tidak dapat mengubah jawaban kembali.";
+            if (unansweredCount > 0 || doubtCount > 0) {
+                warningMsg = `Perhatian: Masih terdapat <strong>${unansweredCount} soal belum dijawab</strong> dan <strong>${doubtCount} soal ditandai ragu-ragu</strong>.<br><br>Apakah Anda tetap yakin ingin mengumpulkan ujian sekarang?`;
+            }
+
+            showCustomModal({
+                type: "warning",
+                title: "Konfirmasi Kumpulkan Ujian",
+                message: warningMsg,
+                confirmText: "Ya, Kumpulkan Sekarang",
+                cancelText: "Periksa Kembali",
+                showCancel: true,
+                onConfirm: () => submitExam(false)
+            });
+        }
+
+        async function submitExam(isAutoSubmit = false) {
+            state.isExamActive = false;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            showLoading(
+                isAutoSubmit ? "Waktu Habis! Mengumpulkan Jawaban..." : "Mengirim Jawaban Ujian...",
+                "Mohon tunggu sebentar, jangan tutup halaman ini."
+            );
+
+            const { skorObjektif, detailJawaban } = calculateObjectiveScore();
+            const elapsedSeconds = Math.max(1, EXAM_DURATION_SECONDS - state.timeLeft);
+            const durasiMenit = `${Math.floor(elapsedSeconds / 60)} menit ${elapsedSeconds % 60} detik`;
+            const timestampWITA = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" });
+
+            const payload = {
+                timestamp: timestampWITA,
+                namaSiswa: state.currentUser,
+                mataPelajaran: state.currentSubject,
+                skorObjektif: skorObjektif,
+                detailJawaban: JSON.stringify(detailJawaban),
+                jumlahPindahTab: state.tabViolations,
+                durasiPengerjaan: durasiMenit
+            };
+
+            let syncSuccess = false;
+            const isUrlConfigured = GAS_URL && GAS_URL !== "MASUKKAN_URL_WEB_APP_GAS_DI_SINI" && GAS_URL.startsWith("http");
+
+            if (isUrlConfigured) {
+                try {
+                    await fetch(GAS_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "text/plain;charset=utf-8"
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    syncSuccess = true;
+                } catch (err) {
+                    console.error("Gagal mengirim POST ke GAS:", err);
+                }
+            }
+
+            // Tandai sudah selesai di localStorage & hapus draft sesi
+            const submissionKey = `${STORAGE_PREFIX}SUBMITTED_${state.currentUser}_${state.currentSubject}`;
+            const sessionKey = `${STORAGE_PREFIX}SESSION_${state.currentUser}_${state.currentSubject}`;
+            localStorage.setItem(submissionKey, "true");
+            localStorage.removeItem(sessionKey);
+
+            // Tampilkan Halaman Bukti Pengumpulan (TANPA MENAMPILKAN SKOR KE SISWA)
+            document.getElementById("examSection").classList.add("hidden");
+            document.getElementById("completionSection").classList.remove("hidden");
+
+            document.getElementById("receiptName").textContent = state.currentUser;
+            document.getElementById("receiptSubject").textContent = state.currentSubject;
+            document.getElementById("receiptTime").textContent = timestampWITA;
+
+            const statusEl = document.getElementById("receiptSyncStatus");
+            if (syncSuccess) {
+                statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Tersimpan di Server Sekolah`;
+                statusEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+            } else {
+                statusEl.innerHTML = `<i class="fas fa-database"></i> Tersimpan Lokal (Mode Offline)`;
+                statusEl.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+            }
+
+            hideLoading();
+        }
+
+        // =====================================================================
+        // UTILITAS UI (LOADING OVERLAY, CUSTOM MODAL, SHUFFLE)
+        // =====================================================================
+        function showLoading(title, desc) {
+            document.getElementById("loadingTitle").textContent = title;
+            document.getElementById("loadingDesc").textContent = desc;
+            document.getElementById("loadingOverlay").classList.remove("hidden");
+        }
+
+        function hideLoading() {
+            document.getElementById("loadingOverlay").classList.add("hidden");
+        }
+
+        function showCustomModal({ type = "warning", title, message, confirmText = "Ya", cancelText = "Batal", showCancel = true, onConfirm = null }) {
+            const modal = document.getElementById("customModal");
+            const iconContainer = document.getElementById("modalIconContainer");
+            const icon = document.getElementById("modalIcon");
+            const confirmBtn = document.getElementById("modalConfirmBtn");
+            const cancelBtn = document.getElementById("modalCancelBtn");
+
+            document.getElementById("modalTitle").textContent = title;
+            document.getElementById("modalMessage").innerHTML = message;
+            confirmBtn.textContent = confirmText;
+            cancelBtn.textContent = cancelText;
+
+            if (type === "danger") {
+                iconContainer.className = "w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-xl";
+                icon.className = "fas fa-exclamation-circle";
+                confirmBtn.className = "px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition";
+            } else {
+                iconContainer.className = "w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-xl";
+                icon.className = "fas fa-exclamation-triangle";
+                confirmBtn.className = "px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition";
+            }
+
+            if (showCancel) {
+                cancelBtn.classList.remove("hidden");
+            } else {
+                cancelBtn.classList.add("hidden");
+            }
+
+            const closeModal = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            };
+
+            cancelBtn.onclick = closeModal;
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (typeof onConfirm === "function") onConfirm();
+            };
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        /**
+         * Algoritma Fisher-Yates untuk mengacak urutan soal secara adil
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
+</body>
+</html>
